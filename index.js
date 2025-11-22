@@ -1,7 +1,10 @@
 import { Stagehand } from "@browserbasehq/stagehand";
 import dotenv from "dotenv";
+import { z } from "zod";
 
 dotenv.config();
+
+const MAX_LOGIN_ATTEMPTS = 3;
 
 async function bookDesk() {
     const stagehand = new Stagehand({
@@ -34,7 +37,53 @@ async function bookDesk() {
         await page.act({ action: "enter %password% in the password field", variables: { password } });
         await page.act("click the continue or login button");
 
-        await page.act("click book space button, within that click book desk button");
+        const LoginStateSchema = z.object({
+            hasHome: z.boolean(),
+            hasBookSpace: z.boolean(),
+            hasYourBookings: z.boolean()
+        });
+
+        for (let attempt = 1; attempt <= MAX_LOGIN_ATTEMPTS; attempt++) {
+            const loginState = await page.extract({
+                instruction: "Check if 'Home' button, 'Book Space' button, and 'Your Bookings' text are all visible",
+                schema: LoginStateSchema
+            });
+
+            if (loginState.hasHome && loginState.hasBookSpace && loginState.hasYourBookings) {
+                break;
+            }
+
+            if (attempt < MAX_LOGIN_ATTEMPTS) {
+                await page.act({
+                    action: "Check the current page state. If login is incomplete or credentials are missing, enter %username% and %password% in the appropriate fields and click the login/continue button to complete the login",
+                    variables: { username, password }
+                });
+            } else {
+                throw new Error(`Login failed after ${MAX_LOGIN_ATTEMPTS} verification attempts`);
+            }
+        }
+
+        const agent = stagehand.agent();
+
+        await agent.execute({
+            instruction: "Click the Book Space button, then click the Book Desk button",
+            maxSteps: 8
+        });
+
+        const BookingPageSchema = z.object({
+            hasBookADeskHeading: z.boolean(),
+            hasDatePicker: z.boolean(),
+            hasCitySelector: z.boolean()
+        });
+
+        const bookingPage = await page.extract({
+            instruction: "Check if page has 'Book a desk' heading, date picker, and city selector",
+            schema: BookingPageSchema
+        });
+
+        if (!bookingPage.hasBookADeskHeading || !bookingPage.hasDatePicker || !bookingPage.hasCitySelector) {
+            throw new Error("Failed to reach desk booking page");
+        }
 
         const dates = ["nov 25", "nov 26", "nov 27", "nov 28"];
 
