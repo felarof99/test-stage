@@ -9,17 +9,16 @@ dotenv.config();
  * This function navigates to a login page and performs authentication
  */
 async function loginToWebsite() {
-  // Initialize Stagehand
+  // Initialize Stagehand with Anthropic
   const stagehand = new Stagehand({
     env: "LOCAL", // Use LOCAL for local browser, BROWSERBASE for cloud
     verbose: 1, // Set to 2 for more detailed logs
     debugDom: true, // Enable DOM debugging
     headless: false, // Set to true to run without UI
-    // Optional: Configure specific AI model
-    // modelName: "gpt-4o",
-    // modelClientOptions: {
-    //   apiKey: process.env.OPENAI_API_KEY,
-    // },
+    modelName: "claude-sonnet-4-5-20250929", // Use Anthropic's Claude Sonnet 4.5 model
+    modelClientOptions: {
+      apiKey: process.env.ANTHROPIC_API_KEY,
+    },
   });
 
   try {
@@ -27,11 +26,11 @@ async function loginToWebsite() {
     await stagehand.init();
 
     // Get login details from environment variables
-    const loginUrl = process.env.LOGIN_URL || "https://example.com/login";
+    const loginUrl = process.env.LOGIN_URL;
     const username = process.env.USERNAME;
     const password = process.env.PASSWORD;
 
-    if (!username || !password) {
+    if (!loginUrl || !username || !password) {
       throw new Error(
         "Please set USERNAME and PASSWORD in your .env file"
       );
