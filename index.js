@@ -9,7 +9,7 @@ async function loginToWebsite() {
     verbose: 1,
     debugDom: true,
     headless: false,
-    modelName: "anthropic/claude-3-5-sonnet-latest",
+    modelName: "anthropic/claude-sonnet-4-5-20250929",
     modelClientOptions: {
       apiKey: process.env.ANTHROPIC_API_KEY,
     },
@@ -27,31 +27,25 @@ async function loginToWebsite() {
       throw new Error("Missing LOGIN_URL, USERNAME, or PASSWORD in .env file");
     }
 
-    console.log(`🌐 Navigating to: ${loginUrl}`);
     await stagehand.page.goto(loginUrl, {
       waitUntil: "networkidle",
       timeout: 120000
     });
 
-    console.log("🔍 Clicking member login button...");
     await stagehand.page.act("click the member login button");
     await stagehand.page.waitForTimeout(2000);
-
-    console.log("👤 Entering username...");
     await stagehand.page.act({
       action: "enter %username% in the email or username field",
       variables: { username }
     });
     await stagehand.page.waitForTimeout(1000);
 
-    console.log("🔒 Entering password...");
     await stagehand.page.act({
       action: "enter %password% in the password field",
       variables: { password }
     });
     await stagehand.page.waitForTimeout(1000);
 
-    console.log("✉️ Submitting login form...");
     await stagehand.page.act("click the continue or login button");
     await stagehand.page.waitForTimeout(5000);
 
