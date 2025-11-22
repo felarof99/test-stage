@@ -1,0 +1,23 @@
+{
+  "name": "stagehand-login-automation",
+  "version": "1.0.0",
+  "description": "Stagehand app for automated website login",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "keywords": [
+    "stagehand",
+    "automation",
+    "login"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@browserbasehq/stagehand": "^2.0.0",
+    "dotenv": "^16.4.5"
+  }
+}
+
