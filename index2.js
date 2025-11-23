@@ -1,6 +1,7 @@
 import { Stagehand } from "@browserbasehq/stagehand";
 import dotenv from "dotenv";
 import { z } from "zod";
+import cron from "node-cron";
 
 dotenv.config();
 
@@ -150,9 +151,18 @@ async function main() {
     }
 }
 
-main()
-    .then(() => process.exit(0))
-    .catch((error) => {
-        console.error("Failed:", error.message);
-        process.exit(1);
-    });
+// Schedule to run every 30 minutes
+console.log("🕐 Scheduling desk booking to run every 30 minutes");
+console.log("⏰ Cron: */30 * * * * (every 30 mins, 24x7)");
+console.log("🏠 Running: LOCAL\n");
+
+// Run immediately on startup
+main().catch(console.error);
+
+// Schedule every 30 minutes
+cron.schedule("*/30 * * * *", () => {
+    console.log(`\n📅 [${new Date().toLocaleString()}] Running scheduled booking...`);
+    main().catch(console.error);
+});
+
+console.log("\n✅ Scheduler is running. Press Ctrl+C to stop.\n");
