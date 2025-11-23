@@ -64,6 +64,7 @@ async function bookDesk() {
         }
 
         const agent = stagehand.agent();
+        const MAX_BOOKING_PAGE_ATTEMPTS = 3;
 
         await agent.execute({
             instruction: "Click the Book Space button, then click the Book Desk button",
@@ -76,13 +77,24 @@ async function bookDesk() {
             hasCitySelector: z.boolean()
         });
 
-        const bookingPage = await page.extract({
-            instruction: "Check if page has 'Book a desk' heading, date picker, and city selector",
-            schema: BookingPageSchema
-        });
+        for (let attempt = 1; attempt <= MAX_BOOKING_PAGE_ATTEMPTS; attempt++) {
+            const bookingPage = await page.extract({
+                instruction: "Check if page has 'Book a desk' heading, date picker, and city selector",
+                schema: BookingPageSchema
+            });
 
-        if (!bookingPage.hasBookADeskHeading || !bookingPage.hasDatePicker || !bookingPage.hasCitySelector) {
-            throw new Error("Failed to reach desk booking page");
+            if (bookingPage.hasBookADeskHeading && bookingPage.hasDatePicker && bookingPage.hasCitySelector) {
+                break;
+            }
+
+            if (attempt < MAX_BOOKING_PAGE_ATTEMPTS) {
+                await agent.execute({
+                    instruction: "Navigate to the desk booking page. Check the current page state and click Book Space then Book Desk buttons to reach the page with 'Book a desk' heading, date picker, and city selector",
+                    maxSteps: 8
+                });
+            } else {
+                throw new Error(`Failed to reach desk booking page after ${MAX_BOOKING_PAGE_ATTEMPTS} attempts`);
+            }
         }
 
         const dates = ["nov 25", "nov 26", "nov 27", "nov 28"];
