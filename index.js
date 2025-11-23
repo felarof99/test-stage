@@ -99,13 +99,26 @@ async function bookDesk() {
 
         const dates = ["nov 25", "nov 26", "nov 27", "nov 28"];
 
+        const AvailabilitySchema = z.object({
+            isSalesforceTowerAvailable: z.boolean()
+        });
+
         for (const date of dates) {
-            await page.act(`select ${date} from the date picker`);
+            await agent.execute({
+                instruction: `Select ${date} from the date picker`,
+                maxSteps: 5
+            });
 
-            const result = await page.act("check if Salesforce Tower is available on that date");
+            const availability = await page.extract({
+                instruction: "Check if Salesforce Tower is available for booking on the selected date",
+                schema: AvailabilitySchema
+            });
 
-            if (result.success) {
-                await page.act("click the book desk button for Salesforce Tower and continue until you book the desk");
+            if (availability.isSalesforceTowerAvailable) {
+                await agent.execute({
+                    instruction: "Click the book desk button for Salesforce Tower and continue through all steps until the desk is fully booked",
+                    maxSteps: 15
+                });
                 break;
             }
         }

@@ -85,12 +85,30 @@ async function bookDesk() {
         }
 
         const dates = ["nov 25", "nov 26", "nov 27", "nov 28"];
-        const datesStr = dates.join(", ");
 
-        await agent.execute({
-            instruction: `Try to book a desk at Salesforce Tower for one of these dates: ${datesStr}. For each date, check if Salesforce Tower is available. If available, book the desk and stop. If not available, try the next date.`,
-            maxSteps: 25
+        const AvailabilitySchema = z.object({
+            isSalesforceTowerAvailable: z.boolean()
         });
+
+        for (const date of dates) {
+            await agent.execute({
+                instruction: `Select ${date} from the date picker`,
+                maxSteps: 5
+            });
+
+            const availability = await page.extract({
+                instruction: "Check if Salesforce Tower is available for booking on the selected date",
+                schema: AvailabilitySchema
+            });
+
+            if (availability.isSalesforceTowerAvailable) {
+                await agent.execute({
+                    instruction: "Click the book desk button for Salesforce Tower and continue through all steps until the desk is fully booked",
+                    maxSteps: 15
+                });
+                break;
+            }
+        }
 
     } catch (error) {
         console.error("Error:", error.message);
