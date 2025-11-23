@@ -12,9 +12,13 @@ async function bookDesk() {
         verbose: 1,
         debugDom: true,
         headless: false,
-        modelName: "anthropic/claude-sonnet-4-5-20250929",
+        // modelName: "anthropic/claude-sonnet-4-5-20250929",
+        // modelClientOptions: {
+        //     apiKey: process.env.ANTHROPIC_API_KEY,
+        // },
+        modelName: "openai/gpt-5-mini",
         modelClientOptions: {
-            apiKey: process.env.ANTHROPIC_API_KEY,
+            apiKey: process.env.OPENAI_API_KEY,
         },
     });
 
