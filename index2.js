@@ -87,15 +87,15 @@ async function bookDesk(page, agent, dates) {
     for (const date of dates) {
         await page.act(`select ${date} from the date picker`);
 
-        const availability = await page.extract({
+        const availability = page.extract({
             instruction: "Check if Salesforce Tower is available for booking on the selected date",
             schema: AvailabilitySchema
         });
 
         if (availability.isSalesforceTowerAvailable) {
-            await page.act("click the book desk button for Salesforce Tower");
+            page.act("click the book desk button for Salesforce Tower");
 
-            await agent.execute({
+            agent.execute({
                 instruction: "Complete the booking process for Salesforce Tower. Go through all steps, fill any required information, and continue until the desk is fully booked.",
                 maxSteps: 15
             });
@@ -112,18 +112,18 @@ async function main() {
         verbose: 1,
         debugDom: true,
         headless: false,
-        // modelName: "anthropic/claude-sonnet-4-5-20250929",
-        // modelClientOptions: {
-        //     apiKey: process.env.ANTHROPIC_API_KEY,
-        // },
-        // modelName: "openai/gpt-5",
-        // modelClientOptions: {
-        //    apiKey: process.env.OPENAI_API_KEY,
-        // },
-        modelName: "google/gemini-3-pro",
+        modelName: "anthropic/claude-sonnet-4-5-20250929",
         modelClientOptions: {
-            apiKey: process.env.GEMINI_API_KEY,
+            apiKey: process.env.ANTHROPIC_API_KEY,
         },
+        // modelName: "openai/gpt-5-mini",
+        // modelClientOptions: {
+        // apiKey: process.env.OPENAI_API_KEY,
+        // },
+        // modelName: "google/gemini-3-pro",
+        // modelClientOptions: {
+        //    apiKey: process.env.GEMINI_API_KEY,
+        // },
 
     });
 
