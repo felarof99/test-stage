@@ -21,6 +21,10 @@ const AvailabilitySchema = z.object({
     isSalesforceTowerAvailable: z.boolean()
 });
 
+const DateVerificationSchema = z.object({
+    selectedDate: z.string()
+});
+
 async function login(page, agent, credentials) {
     const MAX_ATTEMPTS = 3;
 
@@ -83,19 +87,43 @@ async function navigateToBooking(page, agent) {
     }
 }
 
+async function selectAndVerifyDate(page, date, maxAttempts = 3) {
+    const dayNumber = date.split(' ')[1];
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        await page.act(`select ${date} from the date picker`);
+        await page.waitForTimeout(2000);
+
+        const verification = await page.extract({
+            instruction: "What date is currently selected in the date picker?",
+            schema: DateVerificationSchema
+        });
+
+        if (verification.selectedDate.includes(dayNumber)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 async function bookDesk(page, agent, dates) {
     for (const date of dates) {
-        await page.act(`select ${date} from the date picker`);
+        const dateSelected = await selectAndVerifyDate(page, date);
 
-        const availability = page.extract({
+        if (!dateSelected) {
+            continue;
+        }
+
+        const availability = await page.extract({
             instruction: "Check if Salesforce Tower is available for booking on the selected date",
             schema: AvailabilitySchema
         });
 
         if (availability.isSalesforceTowerAvailable) {
-            page.act("click the book desk button for Salesforce Tower");
+            await page.act("click the book desk button for Salesforce Tower");
 
-            agent.execute({
+            await agent.execute({
                 instruction: "Complete the booking process for Salesforce Tower. Go through all steps, fill any required information, and continue until the desk is fully booked.",
                 maxSteps: 15
             });
@@ -112,14 +140,14 @@ async function main() {
         verbose: 1,
         debugDom: true,
         headless: false,
-        modelName: "anthropic/claude-sonnet-4-5-20250929",
-        modelClientOptions: {
-            apiKey: process.env.ANTHROPIC_API_KEY,
-        },
-        // modelName: "openai/gpt-5-mini",
+        // modelName: "anthropic/claude-sonnet-4-5-20250929",
         // modelClientOptions: {
-        // apiKey: process.env.OPENAI_API_KEY,
+        //     apiKey: process.env.ANTHROPIC_API_KEY,
         // },
+        modelName: "openai/gpt-5-mini",
+        modelClientOptions: {
+        apiKey: process.env.OPENAI_API_KEY,
+        },
         // modelName: "google/gemini-3-pro",
         // modelClientOptions: {
         //    apiKey: process.env.GEMINI_API_KEY,
