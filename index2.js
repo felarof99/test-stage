@@ -116,10 +116,15 @@ async function main() {
         // modelClientOptions: {
         //     apiKey: process.env.ANTHROPIC_API_KEY,
         // },
-        modelName: "openai/gpt-5-mini",
+        // modelName: "openai/gpt-5",
+        // modelClientOptions: {
+        //    apiKey: process.env.OPENAI_API_KEY,
+        // },
+        modelName: "google/gemini-3-pro",
         modelClientOptions: {
-            apiKey: process.env.OPENAI_API_KEY,
+            apiKey: process.env.GEMINI_API_KEY,
         },
+
     });
 
     try {
